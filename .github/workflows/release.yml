@@ -1,5 +1,5 @@
 # Builds Mapmaker for Windows and the SYNC 3 installer. A tag such as v2.0.1 also publishes them as a release;
-# a tag with a dash (v2.0.1-rc1) as a pre-release. "Run workflow" on the Actions page builds without publishing.
+# a tag with a dash (v2.0.1-rc1) as a pre-release. A new release made on GitHub with a new tag gets the files too. "Run workflow" on the Actions page builds without publishing.
 name: release
 on:
   push:
@@ -62,4 +62,6 @@ jobs:
         with: {path: dist, merge-multiple: true}
       - run: |
           case "$TAG" in *-*) pre="--prerelease --latest=false";; *) pre=;; esac
-          gh release create "$TAG" dist/*.zip --verify-tag --title "SyncOSM $TAG" --generate-notes $pre
+          # A release made on GitHub's page exists already: it keeps its title and text and only gets the files
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "SyncOSM $TAG" --generate-notes $pre
+          gh release upload "$TAG" dist/*.zip --clobber
