@@ -195,6 +195,11 @@ Rectangle {
         return ok;
     }
 
+    function setClusterMode(value) {
+        if (saveSetting("cluster_mode", value))
+            request("/api/cluster?mode=" + value, function(d) { st = d; }, null);
+    }
+
     function chooseLanguage(code) {
         if (code === cfg.language) return;
         saveSetting("language", code);
@@ -1028,6 +1033,30 @@ Rectangle {
                                     }
                                 }
                                 Rectangle { width: parent.width; height: 1; color: "#668fd3ff" }
+                                Column {
+                                    width: parent.width; spacing: 5
+                                    Text { text: root.t("settings_cluster"); color: "#d5deeb"; font.pixelSize: 16 }
+                                    Row {
+                                        spacing: 8
+                                        Repeater {
+                                            model: [ { v: 0, label: root.t("settings_off") },
+                                                     { v: 1, label: "Ford" },
+                                                     { v: 2, label: "GAL + AA" } ]
+                                            Rectangle {
+                                                width: 105; height: 36; radius: 12
+                                                color: (root.cfg.cluster_mode || "0") === ("" + modelData.v) ? "#cc1d4ed8" : "#55334155"
+                                                Text { anchors.centerIn: parent; text: modelData.label; color: "white"; font.pixelSize: 14 }
+                                                MouseArea { anchors.fill: parent; onClicked: root.setClusterMode(modelData.v) }
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        width: parent.width; wrapMode: Text.Wrap
+                                        visible: root.st.cluster_state === 2 || root.st.cluster_state === 3
+                                        text: root.st.cluster_state === 2 ? root.t("cluster_gal_only") : root.t("cluster_send_error")
+                                        color: "#fca5a5"; font.pixelSize: 13
+                                    }
+                                }
                                 Row {
                                     width: parent.width; height: 40; spacing: 10
                                     Text { width: 270; anchors.verticalCenter: parent.verticalCenter; text: root.t("settings_debug_log"); color: "#d5deeb"; font.pixelSize: 16 }

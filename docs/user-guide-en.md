@@ -1,6 +1,6 @@
-# SyncOSM 2.0 — User Guide
+# SyncOSM 2.1 — User Guide
 
-Program version: **2.0.0**
+Program version: **2.1.0**
 Document date: 2026-12-24.
 
 ---

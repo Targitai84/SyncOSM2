@@ -111,3 +111,6 @@ about_maps = Карты
 about_no_maps = Карты не найдены
 settings_speeding_warn = Звук предупреждения превышения
 settings_speeding_tol = Допустимое превышение
+settings_cluster = Приборная панель
+cluster_gal_only = GAL активен. Статус проекции недоступен для этой прошивки или состояния.
+cluster_send_error = Не удалось запустить передачу на приборку.

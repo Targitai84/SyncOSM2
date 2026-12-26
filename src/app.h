@@ -3,7 +3,7 @@
 
 #include "render.h"
 
-#define SYNCOSM_VERSION "2.0.0"
+#define SYNCOSM_VERSION "2.1.0"
 #define SYNCOSM_PORT    8093
 #define SYNCOSM_CREDIT  "made by @Targ1ta1"
 

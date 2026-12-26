@@ -34,7 +34,7 @@ for %%L in (libEGL.so libGLESv2.so libscreen.so) do (
     if not exist "%LIBDIR%\%%L" ( echo Missing %LIBDIR%\%%L - copy it from the unpacked image ^(apps\usr\lib^). & exit /b 1 )
 )
 
-set "SRCS=main.c app.c smap.c style.c style_default.c xmlmini.c gps.c track.c navdb.c navnorm.c route.c tiles.c render.c text.c labels.c plat_qnx.c navlog.c httpsrv.c pcmplay.c"
+set "SRCS=main.c app.c smap.c style.c style_default.c xmlmini.c gps.c cluster.c track.c navdb.c navnorm.c route.c tiles.c render.c text.c labels.c plat_qnx.c navlog.c httpsrv.c pcmplay.c"
 set "COMMON=-Vgcc_ntoarmv7le -O2 -g -Wall -marm -march=armv7-a -Wc,-std=gnu99 -I."
 set "LIBS=-L%LIBDIR% -Wl,-rpath-link,%LIBDIR% -Wl,--dynamic-list=syncosm_exports.list -lEGL -lGLESv2 -lscreen -lz -lm -lsocket"
 

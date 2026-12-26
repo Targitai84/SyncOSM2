@@ -22,6 +22,7 @@
 #include "track.h"
 #include "navdb.h"
 #include "route.h"
+#include "cluster.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,6 +73,7 @@ typedef struct {
     int        follow;              /* keep the car in the middle */
     int        log;                 /* 1: write <usb>/maps/syncosm.log */
     int        map_cache;           /* 1: draw the map into a texture now and then, reuse it */
+    int        cluster_mode;        /* 0 off, 1 Ford, 2 GAL */
     char       language[16];        /* UI language for the page (lang/<code>.txt) */
 } cfg_t;
 
@@ -141,6 +143,10 @@ static void cfg_set(cfg_t *c, const char *k, const char *v)
     else if (!strcmp(k, "view3d")) c->view3d = atoi(v);
     else if (!strcmp(k, "log")) c->log = atoi(v);
     else if (!strcmp(k, "map_cache")) c->map_cache = atoi(v);
+    else if (!strcmp(k, "cluster_mode")) {
+        int m = atoi(v);
+        c->cluster_mode = m >= CLUSTER_OFF && m <= CLUSTER_GAL ? m : CLUSTER_OFF;
+    }
     else if (!strcmp(k, "state_dir")) {
         if (*v) snprintf(g_state_dir, sizeof(g_state_dir), "%s", v);
         while (strlen(g_state_dir) > 1 && g_state_dir[strlen(g_state_dir) - 1] == '/') g_state_dir[strlen(g_state_dir) - 1] = '\0';
@@ -1443,6 +1449,8 @@ static size_t nav_json(char *s, size_t cap)
     pthread_mutex_unlock(&g_nmx);
     if (n < cap) n += (size_t)snprintf(s + n, cap - n, "\"route_mode\":\"%s\",", g_route_shortest ? "short" : "fast");
     if (n < cap) n += (size_t)snprintf(s + n, cap - n, "\"avoid_toll\":%d,", g_route_avoid_toll ? 1 : 0);
+    if (n < cap) n += (size_t)snprintf(s + n, cap - n, "\"cluster_mode\":%d,", cluster_mode());
+    if (n < cap) n += (size_t)snprintf(s + n, cap - n, "\"cluster_state\":%d,", cluster_state());
     if (n < cap) {      /* voice: recent prompts and playback sequence for status */
         int k, j, first = 1;
         long long t = navlog_now_ms();
@@ -1888,6 +1896,12 @@ static int http_handler(void *ctx, const char *uri, http_resp_t *resp, char *scr
         route_mode_save();
         navlog("route: toll roads %s", g_route_avoid_toll ? "avoided" : "allowed");
         route_reroute_active();
+    } else if (!strncmp(uri, "/api/cluster", 12) && (uri[12] == '\0' || uri[12] == '?')) {
+        int m = -1;
+        if (qint(uri, "mode", &m) && m >= CLUSTER_OFF && m <= CLUSTER_GAL) {
+            cluster_set_mode(m);
+            navlog("cluster: mode %d", m);
+        }
     } else if (!strncmp(uri, "/api/voice", 10)) {    /* ?on=1 / 0, none: toggle */
         int on = -1;
         qint(uri, "on", &on);
@@ -2779,6 +2793,7 @@ int app_init(int argc, char **argv)
         track_reset();
     }
     gps_start(g_cfg.gps_file);
+    cluster_start(g_cfg.cluster_mode);
     pthread_mutex_lock(&g_cmx);
     g_cmd.alive_ms = navlog_now_ms();       /* grace period until the page asks */
     pthread_mutex_unlock(&g_cmx);
@@ -3005,6 +3020,22 @@ int app_run(void)
 
         nav_take_route(now);
         route_resume_step();
+        /* Publish a copy while holding the route lock. IPC runs on its own
+         * worker so the map and GPS loop never wait for the cluster service. */
+        pthread_mutex_lock(&g_nmx);
+        {
+            int mi = -1;
+            int usable = g_route.npts >= 2 && g_rpos.valid && g_gps.valid &&
+                         !g_gps.stale && g_rpos.off_m <= 60.0;
+            if (usable) mi = route_next_maneuver(&g_route, g_rpos.along_m);
+            cluster_publish(mi >= 0 ? &g_route.mv[mi] : NULL,
+                            mi >= 0 ? g_route.mv[mi].at_m - g_rpos.along_m : 0,
+                            usable ? g_route.length_m - g_rpos.along_m : 0,
+                            usable ? route_time_left(&g_route, g_rpos.along_m) : 0,
+                            g_route.dest_name, g_route_ver,
+                            usable && mi >= 0 && !g_arrived, usable && g_arrived);
+        }
+        pthread_mutex_unlock(&g_nmx);
         if (g_route_file_dirty) { g_route_file_dirty = 0; route_file_update(); }
         cam_mode_step(now);
         if (now - last_camw >= 250) { last_camw = now; cam_warn_update(); }
@@ -3141,6 +3172,7 @@ void app_shutdown(void)
         g_http_thread_ok = 0;
     }
     if (g_listen_fd >= 0) { close(g_listen_fd); g_listen_fd = -1; }
+    cluster_stop();                 /* clear guidance before stopping NS */
     voice_stop();                           /* the player gives the channel back */
     gps_stop();                     /* unsubscribe from the GPS broker */
     save_view();

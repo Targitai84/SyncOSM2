@@ -121,3 +121,6 @@ about_maps = Maps
 about_no_maps = No maps found
 settings_speeding_warn = Speeding warning sound
 settings_speeding_tol = Speeding tolerance
+settings_cluster = Instrument cluster
+cluster_gal_only = GAL active. Projection status is unavailable on this firmware or connection.
+cluster_send_error = Cluster guidance could not be started.

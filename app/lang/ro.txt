@@ -111,3 +111,6 @@ about_maps = Hărți
 about_no_maps = Nu s-au găsit hărți
 settings_speeding_warn = Sunet de avertizare depășire viteză
 settings_speeding_tol = Toleranță depășire
+settings_cluster = Panou de instrumente
+cluster_gal_only = GAL activ. Starea proiecției nu este disponibilă pentru acest firmware sau această conexiune.
+cluster_send_error = Ghidarea pe panoul de instrumente nu a pornit.

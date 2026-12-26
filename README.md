@@ -63,6 +63,8 @@ Mapmaker reads OSM geometry and tags on a computer, classifies features, builds 
 
 ## Documentation
 
+See the [changelog](CHANGELOG.md) for release changes.
+
 | Topic | English | Русский |
 | --- | --- | --- |
 | Installation and use | [User guide](docs/user-guide-en.md) | [Руководство пользователя](docs/user-guide-ru.md) |
@@ -88,6 +90,8 @@ Physical lines, including comments and blank lines. Bundled minimp3, zlib and th
 ## Acknowledgements
 
 Thank you to the **Fmods community** for sharing knowledge and supporting the project. Special thanks to **AuRoN** and **Pascal_Kolkman**, and to the testers who tried early builds on their head units and shared their feedback.
+
+Many thanks to **EliAnt** for [sync3-carplay-cluster](https://github.com/eliant-code/sync3-carplay-cluster). The project’s research on Ford SYNC 3 instrument-cluster navigation helped make SyncOSM’s cluster guidance possible.
 
 ## Map data and license
 
