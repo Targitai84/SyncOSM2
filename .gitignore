@@ -1,0 +1,15 @@
+# Build outputs
+*.o
+*.exe
+*.so
+*.so.*
+/app/syncosm
+/map-tools/mapmaker
+/src/lib/*
+!/src/lib/README.md
+
+# Local data
+*.log
+/map-tools/maps/
+/.idea/
+/.vscode/

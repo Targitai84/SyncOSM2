@@ -1,0 +1,15 @@
+/* Symbols syncosm exports to libraries it loads: libNS_FrameworkUnified.so
+ * resolves the PAS application symbols against the executable (gps.c).
+ * Only these are exported, so nothing else of syncosm can clash with the
+ * symbols of a system library. Used by build.bat (-Wl,--dynamic-list). */
+{
+    g_PasLogParams;
+    g_PasVersion;
+    _Z19PasOnInitializationPv;
+    _Z10PasOnStartPv;
+    _Z9PasOnStopPv;
+    _Z12PasOnDestroyPv;
+    _Z14PasOnDebugDumpPv;
+    _Z23PasSSFrameworkInterfacePv;
+    _Z21PasCreateStateMachinePv;
+};

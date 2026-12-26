@@ -1,0 +1,113 @@
+# SyncOSM - русский. Чего здесь нет, берётся из en.txt.
+# Формат: ключ = текст (UTF-8); %1 заменяется числом.
+# Копия в <usb>/maps/lang/ заменяет этот файл.
+
+lang_name = Русский
+
+map_hidden = Карта скрыта
+map_loading = Карта загружается...
+renderer_starting = Запуск карты...
+renderer_no_answer = Карта не отвечает. Поставьте log = 1 в syncosm.cfg и посмотрите syncosm.log на флешке.
+
+unit_m = м
+unit_km = км
+unit_min = мин
+unit_h = ч
+unit_kmh = км/ч
+
+mv_straight = Прямо
+mv_left = Налево
+mv_right = Направо
+mv_slight_left = Плавно налево
+mv_slight_right = Плавно направо
+mv_sharp_left = Резко налево
+mv_sharp_right = Резко направо
+mv_uturn = Разворот
+mv_roundabout = Круг, %1-й съезд
+mv_keep_left = Держитесь левее
+mv_keep_right = Держитесь правее
+mv_arrive = Финиш
+mv_via = Промежуточная точка
+arrived = Вы прибыли
+
+arrival = прибытие
+then = затем
+cancel = Отмена
+
+point_on_map = Точка на карте
+go_here = Сюда
+via_here = Заехать
+new_route = Сюда
+via_question = Заехать сюда по пути?
+routing_busy = Прокладываю маршрут...
+err_start_no_road = Рядом с вами нет дороги
+err_dest_no_road = У точки назначения нет дороги
+err_no_route = Маршрут не найден
+err_no_nav = В карте нет данных для маршрутов (сделайте её в map-tools 2.0)
+err_nav_loading = Данные маршрутов ещё загружаются
+err_other_map = Точка в другом файле карты. Соберите обе страны в одну карту
+err_via_no_road = У промежуточной точки нет дороги
+
+search_loading = Данные поиска ещё загружаются...
+search_no_nav = В карте нет данных для поиска (сделайте её в map-tools)
+searching = Поиск...
+nothing_found = Ничего не найдено
+
+search_hint = Адрес, улица, город или место
+route_fast = Быстрый
+route_short = Короткий
+route_toll_avoid = Без платных
+route_toll_ok = С платными
+reboot_title = Перезагрузить головное устройство?
+reboot_text = Помогает, если GPS не находит спутники или пропал. Перезагрузка займёт около минуты.
+reboot_go = Перезагрузить
+favorites = Избранное
+fav_empty = Пока пусто. Нажмите звёздочку у точки, чтобы сохранить её
+recent = Недавние
+recent_empty = Пока пусто. Выбранные результаты поиска появятся здесь
+poi_nearest = Ближайшие
+poi_fuel = Заправка
+poi_fuel_syn = азс, заправки, бензин, бензоколонка, топливо, дизель, газ
+poi_charging = Зарядка электромобиля
+poi_charging_syn = зарядка, электрозарядка, зарядная станция
+poi_parking = Парковка
+poi_parking_syn = стоянка, парковки, паркинг
+poi_food = Кафе и рестораны
+poi_food_syn = кафе, ресторан, еда, поесть, фастфуд, столовая, кофе
+poi_hotel = Гостиница
+poi_hotel_syn = отель, гостиницы, мотель, хостел, ночлег
+poi_shop = Магазин
+poi_shop_syn = магазины, супермаркет, продукты, гипермаркет
+poi_pharmacy = Аптека
+poi_pharmacy_syn = аптеки, лекарства
+poi_hospital = Больница
+poi_hospital_syn = больницы, госпиталь, скорая, клиника
+poi_car_repair = Автосервис
+poi_car_repair_syn = сто, шиномонтаж, ремонт, автомастерская, шины
+poi_car_wash = Автомойка
+poi_car_wash_syn = мойка
+poi_police = Полиция
+poi_police_syn = милиция, участок
+
+kb_hide = Скрыть
+
+camera = Камера
+settings_tab = Настройки
+about_tab = О программе
+settings_language = Язык
+settings_no_tolls = Избегать платных дорог
+settings_tolls_ok = Платные дороги разрешены
+settings_debug_log = Отладочный журнал
+settings_on = Вкл.
+settings_off = Выкл.
+settings_zorder = Z-order
+settings_pipeline = Pipeline
+settings_auto = Авто (-1)
+settings_next = Далее
+settings_close = Закрыть
+settings_save_error = Не удалось сохранить в папку maps
+about_text = Бесплатный офлайн-навигатор для Ford SYNC 3.
+about_maps = Карты
+about_no_maps = Карты не найдены
+settings_speeding_warn = Звук предупреждения превышения
+settings_speeding_tol = Допустимое превышение

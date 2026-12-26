@@ -1,0 +1,113 @@
+# SyncOSM - română. Ce lipsește aici se ia din en.txt.
+# Format: cheie = text (UTF-8); %1 se înlocuiește cu un număr.
+# O copie în <usb>/maps/lang/ înlocuiește acest fișier.
+
+lang_name = Română
+
+map_hidden = Harta este ascunsă
+map_loading = Se încarcă harta...
+renderer_starting = Se pornește harta...
+renderer_no_answer = Harta nu răspunde. Setați log = 1 în syncosm.cfg și vedeți syncosm.log pe stick.
+
+unit_m = m
+unit_km = km
+unit_min = min
+unit_h = h
+unit_kmh = km/h
+
+mv_straight = Înainte
+mv_left = La stânga
+mv_right = La dreapta
+mv_slight_left = Ușor la stânga
+mv_slight_right = Ușor la dreapta
+mv_sharp_left = Brusc la stânga
+mv_sharp_right = Brusc la dreapta
+mv_uturn = Întoarceți
+mv_roundabout = Sens giratoriu, ieșirea %1
+mv_keep_left = Țineți stânga
+mv_keep_right = Țineți dreapta
+mv_arrive = Destinație
+mv_via = Punct intermediar
+arrived = Ați ajuns
+
+arrival = sosire
+then = apoi
+cancel = Anulare
+
+point_on_map = Punct pe hartă
+go_here = Mergi
+via_here = Oprire
+new_route = Doar aici
+via_question = Opriți aici pe drum?
+routing_busy = Se calculează traseul...
+err_start_no_road = Nu există drum lângă dvs.
+err_dest_no_road = Nu există drum la destinație
+err_no_route = Traseul nu a fost găsit
+err_no_nav = Harta nu are date de rutare (faceți-o cu map-tools 2.0)
+err_nav_loading = Datele de rutare încă se încarcă
+err_other_map = Destinația este în alt fișier de hartă. Faceți o singură hartă din ambele țări
+err_via_no_road = Niciun drum lângă punctul intermediar
+
+search_loading = Datele de căutare încă se încarcă...
+search_no_nav = Harta nu are date de căutare (faceți-o cu map-tools)
+searching = Căutare...
+nothing_found = Nimic găsit
+
+search_hint = Adresă, stradă, localitate sau loc
+route_fast = Rapid
+route_short = Scurt
+route_toll_avoid = Fără taxă
+route_toll_ok = Cu taxă
+reboot_title = Reporniți unitatea?
+reboot_text = Ajută când GPS-ul nu găsește sateliții sau a dispărut. Repornirea durează aproximativ un minut.
+reboot_go = Repornește
+favorites = Favorite
+fav_empty = Gol. Apăsați steluța de lângă un punct ca să-l salvați
+recent = Recente
+recent_empty = Gol. Rezultatele căutării selectate vor apărea aici
+poi_nearest = Cele mai apropiate
+poi_fuel = Benzinărie
+poi_fuel_syn = peco, benzina, motorina, carburant, stație
+poi_charging = Încărcare electrică
+poi_charging_syn = incarcare, statie de incarcare
+poi_parking = Parcare
+poi_parking_syn = parcari
+poi_food = Mâncare
+poi_food_syn = restaurant, cafenea, cafe, fast food, mancare
+poi_hotel = Hotel
+poi_hotel_syn = motel, pensiune, hostel, cazare
+poi_shop = Magazin
+poi_shop_syn = supermarket, magazine, alimentara
+poi_pharmacy = Farmacie
+poi_pharmacy_syn = farmacii
+poi_hospital = Spital
+poi_hospital_syn = spitale, clinica, urgenta
+poi_car_repair = Service auto
+poi_car_repair_syn = service, vulcanizare, mecanic
+poi_car_wash = Spălătorie auto
+poi_car_wash_syn = spalatorie
+poi_police = Poliție
+poi_police_syn = politie, politia
+
+kb_hide = Gata
+
+camera = Cameră
+settings_tab = Setări
+about_tab = Despre
+settings_language = Limbă
+settings_no_tolls = Evită drumurile cu taxă
+settings_tolls_ok = Drumuri cu taxă permise
+settings_debug_log = Jurnal de depanare
+settings_on = Pornit
+settings_off = Oprit
+settings_zorder = Z-order
+settings_pipeline = Pipeline
+settings_auto = Automat (-1)
+settings_next = Următorul
+settings_close = Închide
+settings_save_error = Nu se poate salva în dosarul maps
+about_text = Navigator gratuit offline pentru Ford SYNC 3.
+about_maps = Hărți
+about_no_maps = Nu s-au găsit hărți
+settings_speeding_warn = Sunet de avertizare depășire viteză
+settings_speeding_tol = Toleranță depășire

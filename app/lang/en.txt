@@ -1,0 +1,123 @@
+# SyncOSM - English. This is the fallback: a word missing in another
+# language file is taken from here. Format: key = text (UTF-8); %1 is
+# replaced by a number. A copy in <usb>/maps/lang/ overrides this file.
+# A new language: copy this file to <code>.txt, translate, and set
+# "language = <code>" in syncosm.cfg.
+
+lang_name = English
+
+# map state
+map_hidden = Map hidden
+map_loading = Loading the map...
+renderer_starting = Starting the map...
+renderer_no_answer = The map renderer does not answer. Set log = 1 in syncosm.cfg and look at syncosm.log on the USB stick.
+
+# units
+unit_m = m
+unit_km = km
+unit_min = min
+unit_h = h
+unit_kmh = km/h
+
+# maneuvers
+mv_straight = Straight on
+mv_left = Turn left
+mv_right = Turn right
+mv_slight_left = Bear left
+mv_slight_right = Bear right
+mv_sharp_left = Sharp left
+mv_sharp_right = Sharp right
+mv_uturn = Make a U-turn
+mv_roundabout = Roundabout, exit %1
+mv_keep_left = Keep left
+mv_keep_right = Keep right
+mv_arrive = Destination
+mv_via = Waypoint
+arrived = You have arrived
+
+# route panel
+arrival = arrival
+then = then
+cancel = Cancel
+
+# tapped point / route
+point_on_map = Point on the map
+go_here = Go
+via_here = Stop here
+new_route = Only here
+via_question = Stop here on the way?
+routing_busy = Calculating the route...
+err_start_no_road = No road near you
+err_dest_no_road = No road at the destination
+err_no_route = No route found
+err_no_nav = This map has no routing data (make it with map-tools 2.0)
+err_nav_loading = Routing data is still loading
+err_other_map = The destination is in another map file. Make one map of both countries
+err_via_no_road = No road near the waypoint
+
+# search
+search_loading = Search data is still loading...
+search_no_nav = This map has no search data (make it with map-tools)
+searching = Searching...
+nothing_found = Nothing found
+
+search_hint = Address, street, town or place
+route_fast = Fastest
+route_short = Shortest
+route_toll_avoid = No tolls
+route_toll_ok = Tolls OK
+reboot_title = Reboot the head unit?
+reboot_text = Helps when GPS does not get a fix or is gone. The reboot takes about a minute.
+reboot_go = Reboot
+favorites = Favourites
+fav_empty = Empty. Tap the star next to a point to save it
+recent = Recent
+recent_empty = Empty. Picked search results will appear here
+poi_nearest = Nearest
+poi_fuel = Fuel
+poi_fuel_syn = gas, gas station, petrol, filling station, diesel
+poi_charging = EV charging
+poi_charging_syn = charging, charger, charging station
+poi_parking = Parking
+poi_parking_syn = car park, park
+poi_food = Food
+poi_food_syn = restaurant, cafe, fast food, eat, coffee
+poi_hotel = Hotel
+poi_hotel_syn = motel, hostel, lodging
+poi_shop = Shop
+poi_shop_syn = supermarket, grocery, store
+poi_pharmacy = Pharmacy
+poi_pharmacy_syn = drugstore, chemist
+poi_hospital = Hospital
+poi_hospital_syn = clinic, emergency
+poi_car_repair = Car repair
+poi_car_repair_syn = garage, mechanic, tyres, tires, service
+poi_car_wash = Car wash
+poi_car_wash_syn = wash
+poi_police = Police
+poi_police_syn = police station
+
+# keyboard
+kb_hide = Done
+
+# speed camera
+camera = Camera
+settings_tab = Settings
+about_tab = About
+settings_language = Language
+settings_no_tolls = Avoid toll roads
+settings_tolls_ok = Toll roads allowed
+settings_debug_log = Debug logging
+settings_on = On
+settings_off = Off
+settings_zorder = Z-order
+settings_pipeline = Pipeline
+settings_auto = Auto (-1)
+settings_next = Next
+settings_close = Close
+settings_save_error = Could not save to the maps folder
+about_text = Free offline navigator for Ford SYNC 3.
+about_maps = Maps
+about_no_maps = No maps found
+settings_speeding_warn = Speeding warning sound
+settings_speeding_tol = Speeding tolerance

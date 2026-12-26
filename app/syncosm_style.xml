@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  syncosm map style.
+
+  <groups>: which map classes are drawn and how they are bucketed in the
+  GPU cache. Changing groups needs a syncosm restart (cached cells use them).
+  Class names are the ones of the SyncOSM 2.0 map format (docs/FORMAT.md).
+    kind="area" | "line"
+    road-rank="1..6"  the group is a road that gets name labels and one-way
+                      arrows (6 motorway/trunk ... 1 service)
+    waterway="1"      the group gets river name labels
+
+  <theme name="...">: the look of the groups. Elements are drawn in document
+  order, so later ones are on top. Themes switch at run time
+  (/api/theme?name=night; the SyncOSM page follows the HMI day/night mode).
+    <area   group= color= zoom=>                fill
+    <line   group= color= width= min-width= zoom=
+            low-color= low-below=>              line; below zoom "low-below" it
+                                                is drawn with "low-color"
+    <casing group= color= extra= zoom=>         outline of a line group: the
+                                                width of its <line> + 2*extra px
+    width="3@12,18@18"  3 px at zoom 12, 18 px at zoom 18, geometric in between
+    zoom="10"           shown from zoom 10 on
+    <label kind="town-l|town-m|town-s|street|river|arrow|house"
+           size= color= halo= halo-width= weight=>
+    <car color= outline=>                      the GPS arrow
+  Colours: #rrggbb or #aarrggbb.
+
+  A syncosm_style.xml in the maps folder of the USB stick overrides the installed one.
+-->
+<syncosm-style version="1">
+
+  <groups>
+    <!-- classes of the SyncOSM 2.0 map (src/smformat.h, k_sm_classes); "ramp" = motorway_link etc. -->
+    <group name="residential" kind="area" types="urban"/>
+    <group name="industrial"  kind="area" types="industrial"/>
+    <group name="airport"     kind="area" types="airport"/>
+    <group name="green"       kind="area" types="green,cemetery"/>
+    <group name="water"       kind="area" types="water"/>
+    <group name="paved"       kind="area" types="pedestrian_area,parking"/>
+    <group name="building"    kind="area" types="building"/>
+
+    <group name="stream"         kind="line" types="stream,coastline"/>
+    <group name="river"          kind="line" types="river" waterway="1"/>
+    <group name="border-country" kind="line" types="border"/>
+    <group name="pedestrian"     kind="line" types="pedestrian" road-rank="1"/>
+    <group name="track"          kind="line" types="track"/>
+    <group name="runway"         kind="line" types="runway"/>
+    <group name="service"        kind="line" types="service" road-rank="1"/>
+    <group name="minor"          kind="line" types="unclassified,residential,living_street" road-rank="2"/>
+    <group name="tertiary"       kind="line" types="tertiary" road-rank="3"/>
+    <group name="secondary"      kind="line" types="secondary" road-rank="4"/>
+    <group name="primary"        kind="line" types="primary" road-rank="5"/>
+    <group name="ramp"           kind="line" types="ramp" road-rank="6"/>
+    <group name="trunk"          kind="line" types="trunk" road-rank="6"/>
+    <group name="motorway"       kind="line" types="motorway" road-rank="6"/>
+    <group name="rail"           kind="line" types="rail"/>
+    <group name="ferry"          kind="line" types="ferry"/>
+  </groups>
+
+  <!-- ================================================================ day -->
+  <theme name="day" background="#f2efe9">
+    <area group="residential" color="#e0dfdf" zoom="10"/>
+    <area group="industrial"  color="#ebdbe8" zoom="12"/>
+    <area group="airport"     color="#e9e7e2" zoom="11"/>
+    <area group="green"       color="#c3e3b0" zoom="10"/>   <!-- over residential/industrial: parks inside a residential area -->
+    <area group="water"       color="#aad3df" zoom="7"/>
+    <area group="paved"       color="#eeeeee" zoom="15"/>
+    <area group="building"    color="#d9d0c9" zoom="16"/>
+
+    <line group="stream"         color="#aad3df" width="0.8@12,3@18"  min-width="0.8" zoom="14"/>
+    <line group="river"          color="#aad3df" width="2@12,10@18"   min-width="1"   zoom="10"/>
+    <line group="border-country" color="#9e5aa0" width="2@12,3.5@18"  min-width="1.5" zoom="7"/>
+    <line group="pedestrian"     color="#d8d8e4" width="0.8@12,4@18"  min-width="0.8" zoom="16"/>
+    <line group="track"          color="#ac8327" width="0.8@12,2@18"  min-width="0.8" zoom="15"/>
+    <line group="runway"         color="#bbbbcc" width="2@12,20@18"   min-width="1"   zoom="12"/>
+
+    <casing group="service"   color="#bbbbbb" extra="1" zoom="16"/>
+    <casing group="minor"     color="#bbbbbb" extra="1" zoom="14"/>
+    <casing group="tertiary"  color="#8f8f8f" extra="1" zoom="13"/>
+    <casing group="secondary" color="#707d05" extra="1" zoom="11"/>
+    <casing group="primary"   color="#a06b00" extra="1" zoom="10"/>
+    <casing group="ramp"      color="#c84e2f" extra="1" zoom="12"/>
+    <casing group="trunk"     color="#c84e2f" extra="1" zoom="10"/>
+    <casing group="motorway"  color="#dc2a67" extra="1" zoom="9"/>
+
+    <line group="service"   color="#ffffff" low-color="#cccccc" low-below="15" width="1.2@12,7@18"  min-width="1"   zoom="15"/>
+    <line group="minor"     color="#ffffff" low-color="#bbbbbb" low-below="14" width="1@12,12@18"   min-width="0.8" zoom="13"/>
+    <line group="tertiary"  color="#ffffff" low-color="#aaaaaa" low-below="13" width="1.6@12,14@18" min-width="1"   zoom="12"/>
+    <line group="secondary" color="#f7fabf" low-color="#c4cc7a" low-below="11" width="2.5@12,16@18" min-width="1"   zoom="10"/>
+    <line group="primary"   color="#fcd6a4" low-color="#e3a75e" low-below="10" width="3@12,18@18"   min-width="1.6" zoom="7"/>
+    <line group="ramp"      color="#f9b29c"                                    width="1.5@12,10@18" min-width="1"   zoom="12"/>
+    <line group="trunk"     color="#f9b29c" low-color="#e8805f" low-below="10" width="3.5@12,20@18" min-width="2"   zoom="7"/>
+    <line group="motorway"  color="#e892a2" low-color="#df5f7a" low-below="9"  width="4@12,20@18"   min-width="2.2" zoom="7"/>
+
+    <line group="rail"  color="#707070" width="1.2@12,3@18" min-width="0.8" zoom="12"/>
+    <line group="ferry" color="#6666ff" width="1@12,1.5@18" min-width="1"   zoom="10"/>
+
+    <label kind="house"  size="11" color="#606060" halo="#f0ffffff" halo-width="1.6" weight="0.10"/>
+    <label kind="arrow"  size="13" color="#808080" halo="#d0ffffff" halo-width="1.3" weight="0.25"/>
+    <label kind="street" size="13" color="#303030" halo="#f0ffffff" halo-width="1.8" weight="0.15"/>
+    <label kind="river"  size="13" color="#3a6ea5" halo="#e8ffffff" halo-width="1.6" weight="0.10"/>
+    <label kind="town-s" size="14" color="#333333" halo="#f0ffffff" halo-width="2.0" weight="0.20"/>
+    <label kind="town-m" size="17" color="#222222" halo="#f0ffffff" halo-width="2.2" weight="0.35"/>
+    <label kind="town-l" size="22" color="#111111" halo="#f0ffffff" halo-width="2.6" weight="0.45"/>
+
+    <car color="#1a73e8" outline="#ffffff" stale="#8a8f98"/>
+  </theme>
+
+  <!-- ============================================================== night -->
+  <theme name="night" background="#1b1e23">
+    <area group="residential" color="#25282e" zoom="10"/>
+    <area group="industrial"  color="#2a2730" zoom="12"/>
+    <area group="airport"     color="#26272b" zoom="11"/>
+    <area group="green"       color="#1d2e24" zoom="10"/>
+    <area group="water"       color="#17304a" zoom="7"/>
+    <area group="paved"       color="#2c2f34" zoom="15"/>
+    <area group="building"    color="#33363d" zoom="16"/>
+
+    <line group="stream"         color="#21456a" width="0.8@12,3@18"  min-width="0.8" zoom="14"/>
+    <line group="river"          color="#21456a" width="2@12,10@18"   min-width="1"   zoom="10"/>
+    <line group="border-country" color="#8a5a96" width="2@12,3.5@18"  min-width="1.5" zoom="7"/>
+    <line group="pedestrian"     color="#3c3f48" width="0.8@12,4@18"  min-width="0.8" zoom="16"/>
+    <line group="track"          color="#5e5232" width="0.8@12,2@18"  min-width="0.8" zoom="15"/>
+    <line group="runway"         color="#3e3f48" width="2@12,20@18"   min-width="1"   zoom="12"/>
+
+    <casing group="service"   color="#202328" extra="1" zoom="16"/>
+    <casing group="minor"     color="#202328" extra="1" zoom="14"/>
+    <casing group="tertiary"  color="#1c1f24" extra="1" zoom="13"/>
+    <casing group="secondary" color="#1c1f24" extra="1" zoom="11"/>
+    <casing group="primary"   color="#1c1f24" extra="1" zoom="10"/>
+    <casing group="ramp"      color="#1c1f24" extra="1" zoom="12"/>
+    <casing group="trunk"     color="#1c1f24" extra="1" zoom="10"/>
+    <casing group="motorway"  color="#1c1f24" extra="1" zoom="9"/>
+
+    <line group="service"   color="#454a53" low-color="#3a3e46" low-below="15" width="1.2@12,7@18"  min-width="1"   zoom="15"/>
+    <line group="minor"     color="#525862" low-color="#434851" low-below="14" width="1@12,12@18"   min-width="0.8" zoom="13"/>
+    <line group="tertiary"  color="#646b77" low-color="#555b66" low-below="13" width="1.6@12,14@18" min-width="1"   zoom="12"/>
+    <line group="secondary" color="#7f7848" low-color="#6b653d" low-below="11" width="2.5@12,16@18" min-width="1"   zoom="10"/>
+    <line group="primary"   color="#946a3a" low-color="#7d5a31" low-below="10" width="3@12,18@18"   min-width="1.6" zoom="7"/>
+    <line group="ramp"      color="#9a5a44"                                    width="1.5@12,10@18" min-width="1"   zoom="12"/>
+    <line group="trunk"     color="#a3593f" low-color="#8a4b35" low-below="10" width="3.5@12,20@18" min-width="2"   zoom="7"/>
+    <line group="motorway"  color="#a94d66" low-color="#8f4157" low-below="9"  width="4@12,20@18"   min-width="2.2" zoom="7"/>
+
+    <line group="rail"  color="#5c5e66" width="1.2@12,3@18" min-width="0.8" zoom="12"/>
+    <line group="ferry" color="#4a58b0" width="1@12,1.5@18" min-width="1"   zoom="10"/>
+
+    <label kind="house"  size="11" color="#9aa0a8" halo="#e01b1e23" halo-width="1.6" weight="0.10"/>
+    <label kind="arrow"  size="13" color="#8a9099" halo="#c01b1e23" halo-width="1.3" weight="0.25"/>
+    <label kind="street" size="13" color="#d6d9de" halo="#f01b1e23" halo-width="1.8" weight="0.15"/>
+    <label kind="river"  size="13" color="#6fa3d8" halo="#e01b1e23" halo-width="1.6" weight="0.10"/>
+    <label kind="town-s" size="14" color="#dfe2e6" halo="#f01b1e23" halo-width="2.0" weight="0.20"/>
+    <label kind="town-m" size="17" color="#eceef1" halo="#f01b1e23" halo-width="2.2" weight="0.35"/>
+    <label kind="town-l" size="22" color="#f6f7f9" halo="#f01b1e23" halo-width="2.6" weight="0.45"/>
+
+    <car color="#4f9dff" outline="#ffffff" stale="#6b7079"/>
+  </theme>
+
+</syncosm-style>
