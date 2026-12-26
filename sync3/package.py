@@ -34,6 +34,7 @@ def main():
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('DONTINDX.MSA', b'')                 # tells the unit not to look for music here
         z.writestr('SyncMyMod/autoinstall.sh', (HERE / 'autoinstall.sh').read_text().replace('@VERSION@', number[0]))
+        z.write(HERE / 'installer.png', 'SyncMyMod/installer.png')
         for name, data in app.items():
             z.writestr('SyncMyMod/app/' + name, data)
     print(out, out.stat().st_size // 1024, 'KB')
