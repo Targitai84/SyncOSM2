@@ -1,0 +1,65 @@
+# Builds Mapmaker for Windows and the SYNC 3 installer. A tag such as v2.0.1 also publishes them as a release;
+# a tag with a dash (v2.0.1-rc1) as a pre-release. "Run workflow" on the Actions page builds without publishing.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mapmaker:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: call map-tools\src\build_win.bat < nul
+      - name: Try it on a small made-up town
+        shell: cmd
+        run: |
+          python tools\test_town.py town.osm.pbf || exit /b 1
+          map-tools\mapmaker.exe -o town town.osm.pbf || exit /b 1
+          map-tools\mapmaker.exe --check town
+      - name: Pack
+        shell: pwsh
+        run: |
+          $d = "SyncOSM-Mapmaker"
+          New-Item -ItemType Directory "$d/maps/voice" | Out-Null
+          Copy-Item map-tools/mapmaker.exe, map-tools/make_map.bat, map-tools/regions.txt, docs/user-guide-en.md, docs/user-guide-ru.md $d
+          Copy-Item LICENSE "$d/LICENSE.txt"
+          Copy-Item voice/* "$d/maps/voice"
+          New-Item -ItemType Directory dist | Out-Null
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.Substring(1) } else { (Get-Content app/version.txt).Trim() }
+          Compress-Archive $d "dist/SyncOSM-$v-mapmaker-windows.zip"
+      - uses: actions/upload-artifact@v4
+        with: {name: mapmaker, path: dist/*.zip, if-no-files-found: error}
+  sync3:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: carp3/synkit3, ref: v0.2, path: build/synkit3}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: build/synkit3/synkit setup < /dev/null
+      - run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then python3 sync3/package.py build/synkit3 "$GITHUB_REF_NAME"
+          else python3 sync3/package.py build/synkit3; fi
+      - uses: actions/upload-artifact@v4
+        with: {name: sync3, path: dist/*.zip, if-no-files-found: error}
+  release:
+    needs: [mapmaker, sync3]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: dist, merge-multiple: true}
+      - run: |
+          case "$TAG" in *-*) pre="--prerelease --latest=false";; *) pre=;; esac
+          gh release create "$TAG" dist/*.zip --verify-tag --title "SyncOSM $TAG" --generate-notes $pre

@@ -96,7 +96,51 @@ static int decode_wav(const unsigned char *b, size_t len, pcm_t *p)   /* PCM 16-
 
 /* ---- output */
 
-#ifdef __QNX__
+#ifdef __SYNKIT__
+/* the same with synkit3: no QNX sound header needed. The word numbers are those of synkit3's sdk/src/audio.c */
+#include <unistd.h>
+int snd_pcm_open_name(void **, const char *, int);
+int snd_pcm_plugin_params(void *, void *);
+int snd_pcm_plugin_setup(void *, void *);
+int snd_pcm_plugin_prepare(void *, int);
+int snd_pcm_plugin_status(void *, void *);
+int snd_pcm_plugin_write(void *, const void *, int);
+int snd_pcm_plugin_flush(void *, int);
+int snd_pcm_close(void *);
+const char *snd_strerror(int);
+static int play_pcm(const pcm_t *p, const char *device, char *err, size_t cap)
+{
+    enum { WORDS = 300 };
+    static int w[WORDS], got[WORDS];
+    void *h = NULL;
+    const unsigned char *data = (const unsigned char *)p->s;
+    size_t left = p->n * sizeof(int16_t), frag;
+    int rc;
+    if ((rc = snd_pcm_open_name(&h, device, 1)) < 0) { snprintf(err, cap, "open %s: %s", device, snd_strerror(rc)); return -2; }
+    memset(w, 0, sizeof(w)); memset(got, 0, sizeof(got));
+    w[1] = 1; w[6] = 1; w[7] = 4; w[8] = p->rate; w[9] = p->ch; w[118] = 2; w[119] = 1; w[122] = 4096; w[123] = 1; w[124] = -1;
+    if ((rc = snd_pcm_plugin_params(h, w)) < 0) { snprintf(err, cap, "params %d Hz %d ch: %s", p->rate, p->ch, snd_strerror(rc)); snd_pcm_close(h); return -4; }
+    if ((rc = snd_pcm_plugin_prepare(h, 0)) < 0 || (rc = snd_pcm_plugin_setup(h, got)) < 0) { snprintf(err, cap, "prepare: %s", snd_strerror(rc)); snd_pcm_close(h); return -5; }
+    frag = got[114] > 0 ? (size_t)got[114] : 4096;
+    while (left > 0 && !g_abort) {
+        static unsigned char last[65536];
+        const unsigned char *from = data;
+        size_t n = left < frag ? left : frag;
+        int k, st = 0;
+        if (n < frag && frag <= sizeof(last)) { memset(last, 0, frag); memcpy(last, data, n); from = last; }   /* whole pieces only */
+        for (k = 0; k < 400 && (rc = snd_pcm_plugin_write(h, from, (int)frag)) != (int)frag; k++) {
+            memset(got, 0, sizeof(got));
+            snd_pcm_plugin_status(h, got); st = got[2];
+            if (st == 3) usleep(5000); else snd_pcm_plugin_prepare(h, 0);
+        }
+        if (rc != (int)frag) { snprintf(err, cap, "write failed (%d, state %d)", rc, st); break; }
+        data += n; left -= n;
+    }
+    snd_pcm_plugin_flush(h, 0);
+    snd_pcm_close(h);
+    return left && !g_abort ? -6 : 0;
+}
+#elif defined(__QNX__)
 #include <dlfcn.h>
 #include <sys/asoundlib.h>
 

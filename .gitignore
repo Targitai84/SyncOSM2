@@ -13,3 +13,7 @@
 /map-tools/maps/
 /.idea/
 /.vscode/
+
+# Release builds
+/build/
+/dist/

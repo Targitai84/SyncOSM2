@@ -15,7 +15,7 @@ BIN_DIR="$(dirname "$0")"
 BIN="$BIN_DIR/syncosm"
 PIDF="/fs/tmpfs/syncosm.pid"
 
-export LD_LIBRARY_PATH="/fs/mp/usr/lib:/fs/mp/apps/usr/lib:/fs/mp/lib:/fs/mp/lib/dll:/apps/lib:/apps/usr/lib:/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH"
+export LD_LIBRARY_PATH="/proc/boot:/fs/mp/usr/lib:/fs/mp/apps/usr/lib:/fs/mp/lib:/fs/mp/lib/dll:/apps/lib:/apps/usr/lib:/usr/lib:/lib:/lib/dll:/proc/boot:$LD_LIBRARY_PATH"
 
 chmod +x "$BIN" 2>/dev/null
 
