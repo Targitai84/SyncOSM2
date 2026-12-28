@@ -50,3 +50,9 @@ After editing app/syncosm_style.xml, regenerate its embedded fallback and verify
 Rebuild the native application to include the new fallback. Check for a USB style override when a change does not appear on the device. See the [developer guide](developer.md) for resource ownership and runtime behavior.
 
 [Русская версия](building-ru.md)
+
+## Check logs
+
+The final map check writes the first 20 detailed errors and the total error count to the build log. The same details appear on the console. For a standalone check, Mapmaker writes mapmaker-check.log in the current directory by default. Use -log <file> or MM_LOG to choose another path. A failed check exits with code 2.
+
+    mapmaker.exe --check maps/example -log example-check.log

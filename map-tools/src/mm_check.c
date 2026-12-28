@@ -6,6 +6,7 @@
  * their blocks. Prints the size of each part.
  */
 #include "mm.h"
+#include <stdarg.h>
 #include "../../src/navnorm.h"
 
 typedef struct {
@@ -27,12 +28,24 @@ static MM_TLS chk_cnt_t g_cc;
 static chk_cnt_t g_acc;
 static mm_mutex_t g_chk_mu;
 static int g_chk_mu_ok, g_acc_err;
-#define BAD(...) do { \
-    if (g_chk_mu_ok) mm_mutex_lock(&g_chk_mu); \
-    if (g_acc_err < 20) { printf("      ERROR: "); printf(__VA_ARGS__); printf("\n"); } \
-    g_acc_err++; \
-    if (g_chk_mu_ok) mm_mutex_unlock(&g_chk_mu); \
-} while (0)
+/* Keep the first 20 diagnostics in both the console and the log. The
+ * validation workers share the counter and may report concurrently. */
+static void check_bad(const char *fmt, ...)
+{
+    if (g_chk_mu_ok) mm_mutex_lock(&g_chk_mu);
+    if (g_acc_err < 20) {
+        char msg[3072];
+        va_list ap;
+        va_start(ap, fmt);
+        vsnprintf(msg, sizeof(msg), fmt, ap);
+        va_end(ap);
+        printf("      ERROR: %s\n", msg);
+        mm_logf("check: ERROR: %s", msg);
+    }
+    g_acc_err++;
+    if (g_chk_mu_ok) mm_mutex_unlock(&g_chk_mu);
+}
+#define BAD(...) check_bad(__VA_ARGS__)
 
 static int rf_open(rfile_t *r, const char *path, int ftype)
 {
@@ -648,6 +661,8 @@ int map_check(const char *dir)
     printf("      search: %ld towns, %ld streets, %ld houses; %ld POIs, %ld cameras; %ld portals\n", g_acc.towns, g_acc.streets, g_acc.houses, g_acc.pois, g_acc.cams, g_acc.portals);
     printf("      name index: %ld buckets, %ld tokens, %ld postings, %ld entities\n", g_acc.kind_n[SMB_SIDX], g_acc.idx_tokens, g_acc.idx_postings, g_acc.idx_entities);
     printf("%s: %d error(s)\n", g_acc_err ? "CHECK FAILED" : "check ok", g_acc_err);
+    mm_logf("check: %s: %d error(s)%s", g_acc_err ? "FAILED" : "ok", g_acc_err,
+            g_acc_err > 20 ? " (first 20 reported)" : "");
     xfree(infob); xfree(g_g0); g_g0 = NULL; g_ng0 = g_g0cap = 0; xfree(g1n); xfree(g1k);
     g_g1n_c = NULL; g_g1k_c = NULL; g_ng1_c = 0;
     mm_mutex_destroy(&g_chk_mu); g_chk_mu_ok = 0;

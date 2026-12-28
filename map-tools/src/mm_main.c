@@ -383,7 +383,7 @@ static void usage(void)
     printf("SyncOSM mapmaker 2.0\n\n"
            "  mapmaker -o <map folder> [-lang ru ro] [-name <name>] a.osm.pbf [b.osm.pbf ...]\n"
            "  mapmaker -o <map folder> -bbox lat0,lon0,lat1,lon1 [-margin km] a.osm.pbf ...\n"
-           "  mapmaker --check <map folder>\n"
+           "  mapmaker --check <map folder> [-log <file>]\n"
            "  mapmaker --find <country>            the Geofabrik download link (regions.txt)\n\n"
            "Several .osm.pbf files become one map with one road network.\n"
            "-lang: also keep the names in these languages (name:ru, name:ro), up to %d.\n"
@@ -397,6 +397,7 @@ static void usage(void)
            "-tmp / -notmp: big arrays in temp files in the map folder (on by itself above 1 GB\n"
            "  of input): a big country builds with the memory there is, more slowly.\n"
            "-log <file>: timestamped diagnostic log (default: mapmaker.log here, or $MM_LOG).\n"
+           "  Standalone --check defaults to mapmaker-check.log (or $MM_LOG).\n"
            "--no-check: skip the final full map check (a separate --check still works).\n", SM_MAX_LANGS);
 }
 
@@ -419,7 +420,21 @@ int main(int argc, char **argv)
     setvbuf(stdout, NULL, _IONBF, 0);
     for (i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--help")) { usage(); return 0; }
-        if (!strcmp(argv[i], "--check") && i + 1 < argc) return map_check(argv[i + 1]) == 0 ? 0 : 2;
+        if (!strcmp(argv[i], "--check") && i + 1 < argc) {
+            const char *dir = argv[i + 1];
+            int j, rc;
+            for (j = i + 2; j + 1 < argc; j++)
+                if (!strcmp(argv[j], "-log")) { logpath = argv[j + 1]; break; }
+            if (!logpath) logpath = getenv("MM_LOG");
+            if (!logpath) logpath = "mapmaker-check.log";
+            mm_log_open(logpath);
+            printf("      log: %s\n", logpath);
+            mm_logf("check start: %s", dir);
+            rc = map_check(dir);
+            mm_logf("check done rc=%d", rc);
+            mm_log_close();
+            return rc == 0 ? 0 : 2;
+        }
         if (!strcmp(argv[i], "--find") && i + 1 < argc) return find_region(argv[0], argv[i + 1]);
         if (!strcmp(argv[i], "-o") && i + 1 < argc) snprintf(g_opt.out, sizeof(g_opt.out), "%s", argv[++i]);
         else if (!strcmp(argv[i], "-name") && i + 1 < argc) snprintf(g_opt.name, sizeof(g_opt.name), "%s", argv[++i]);
