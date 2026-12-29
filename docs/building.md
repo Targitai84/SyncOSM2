@@ -56,3 +56,11 @@ Rebuild the native application to include the new fallback. Check for a USB styl
 The final map check writes the first 20 detailed errors and the total error count to the build log. The same details appear on the console. For a standalone check, Mapmaker writes mapmaker-check.log in the current directory by default. Use -log <file> or MM_LOG to choose another path. A failed check exits with code 2.
 
     mapmaker.exe --check maps/example -log example-check.log
+
+## Repairing older OV12 maps
+
+For older maps reporting `point far outside the cell` in OV12, `tools/repair_cells.py` can repair the affected drawing geometry and run the full Mapmaker check. Stop Mapmaker first. The following repairs the existing directory and restores the original files if validation fails.
+
+    python tools/repair_cells.py map-tools/maps/example --in-place --mapmaker map-tools/mapmaker.exe
+
+After an interrupted repair, run the same script with `--recover` on the map directory. Keep `.repair-in-place` if recovery fails.

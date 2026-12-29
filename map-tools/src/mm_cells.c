@@ -467,6 +467,27 @@ static void cell_put(uint64_t key, const obj_t *o, const geo_t *g, int is_area)
 static MM_TLS geo_t *g_lv[32];           /* scratch geometry per depth */
 static MM_TLS ring_t g_tmp;
 
+/* Clip geometry to a square, including when the starting region is already
+   at the drawing cell depth. The destination must not alias the input. */
+static void clip_geo_rect(const geo_t *g, const double *r, geo_t *out, int is_area)
+{
+    int i;
+    out->n = 0;
+    for (i = 0; i < g->n; i++) {
+        if (is_area) {
+            ring_t *rr = geo_new_ring(out);
+            clip_ring(&g->r[i], r, rr, &g_tmp);
+            if (rr->n < 3) out->n--;
+        } else if (g->r[i].n == 1) {
+            if (g->r[i].p[0] >= r[0] && g->r[i].p[0] < r[2] &&
+                g->r[i].p[1] >= r[1] && g->r[i].p[1] < r[3]) {
+                ring_t *rr = geo_new_ring(out);
+                ring_push(rr, g->r[i].p[0], g->r[i].p[1]);
+            }
+        } else clip_line(&g->r[i], r, out);
+    }
+}
+
 static void descend(const obj_t *o, int is_area, int d, uint32_t ix, uint32_t iy, const geo_t *g, const double *bb)
 {
     int q;
@@ -485,22 +506,10 @@ static void descend(const obj_t *o, int is_area, int d, uint32_t ix, uint32_t iy
         }
         if (!g_lv[d + 1]) g_lv[d + 1] = (geo_t *)xcalloc(1, sizeof(geo_t));
         out = g_lv[d + 1];
-        out->n = 0;
         {
-        double tcl = now_s();
-        for (i = 0; i < g->n; i++) {
-            if (is_area) {
-                ring_t *rr = geo_new_ring(out);
-                clip_ring(&g->r[i], r, rr, &g_tmp);
-                if (rr->n < 3) out->n--;
-            } else if (g->r[i].n == 1) {
-                if (g->r[i].p[0] >= r[0] && g->r[i].p[0] < r[2] && g->r[i].p[1] >= r[1] && g->r[i].p[1] < r[3]) {
-                    ring_t *rr = geo_new_ring(out);
-                    ring_push(rr, g->r[i].p[0], g->r[i].p[1]);
-                }
-            } else clip_line(&g->r[i], r, out);
-        }
-        g_tls_tmf[2] += now_s() - tcl;
+            double tcl = now_s();
+            clip_geo_rect(g, r, out, is_area);
+            g_tls_tmf[2] += now_s() - tcl;
         }
         if (!out->n) continue;
         cb[0] = cb[1] = 1e18; cb[2] = cb[3] = -1e18;
@@ -563,7 +572,20 @@ static void put_object(const obj_t *o, int start_depth, uint32_t sx, uint32_t sy
         double td = now_s();
         g_tls_tmf[1] += td - tgeo;
         g_tls_tm[0] += td - tgeo;
-        descend(o, is_area, start_depth, sx, sy, &g_src, bb);
+        if (start_depth == g_cell_depth) {
+            /* Region depth can equal the OV12 cell depth. In that case
+               descend() would emit the original, uncut object immediately. */
+            double rbox[4];
+            geo_t *out;
+            rbox[0] = (double)sm_x0(start_depth, sx);
+            rbox[1] = (double)sm_x0(start_depth, sy);
+            rbox[2] = rbox[0] + (double)sm_side(start_depth);
+            rbox[3] = rbox[1] + (double)sm_side(start_depth);
+            if (!g_lv[start_depth]) g_lv[start_depth] = (geo_t *)xcalloc(1, sizeof(geo_t));
+            out = g_lv[start_depth];
+            clip_geo_rect(&g_src, rbox, out, is_area);
+            if (out->n) cell_put(SM_KEY(g_band, start_depth, sx, sy), o, out, is_area);
+        } else descend(o, is_area, start_depth, sx, sy, &g_src, bb);
         g_tls_tm[1] += now_s() - td;
     }
 }
